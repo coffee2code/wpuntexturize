@@ -10,7 +10,7 @@
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
  * Description: Prevent WordPress from converting single and double quotation marks into their curly alternatives.
  *
- * Compatible with WordPress 5.5+ through 6.8+.
+ * Compatible with WordPress 5.5+ through 7.2+.
  *
  * =>> Read the accompanying readme.txt file for instructions and documentation.
  * =>> Also, visit the plugin's homepage for additional information and updates.
