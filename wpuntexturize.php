@@ -277,13 +277,38 @@ if ( ! function_exists( 'c2c_wpuntexturize' ) ) :
 	 * with their curly alternatives and does NOT prevent wptexturize() from making
 	 * any other character and string substitutions.
 	 *
+	 * Replacements are only made within text and never within HTML tags (or
+	 * comments), since introducing a quotation mark within an attribute value
+	 * could terminate the value early and allow injection of new attributes.
+	 *
 	 * @param string $text The text to have quotation characters reverted from HTML entities to plain-text
 	 * @return string The converted text
 	 */
 	function c2c_wpuntexturize( $text ) {
 		$replacements = c2c_wpuntexturize::get_replacements();
 
-		return str_replace( array_keys( $replacements ), array_values( $replacements ), $text );
+		if ( ! $replacements || ! is_string( $text ) || '' === $text ) {
+			return $text;
+		}
+
+		$from = array_keys( $replacements );
+		$to   = array_values( $replacements );
+
+		if ( false === strpos( $text, '<' ) ) {
+			return str_replace( $from, $to, $text );
+		}
+
+		$parts = wp_html_split( $text );
+
+		foreach ( $parts as &$part ) {
+			if ( '' === $part || '<' === $part[0] ) {
+				continue;
+			}
+			$part = str_replace( $from, $to, $part );
+		}
+		unset( $part );
+
+		return implode( '', $parts );
 	}
 	add_filter( 'c2c_wpuntexturize', 'c2c_wpuntexturize' );
 endif;

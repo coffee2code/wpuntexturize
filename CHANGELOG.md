@@ -1,6 +1,7 @@
 # Changelog
 
 ## _(in-progress)_
+* Security: Prevent quote replacements within HTML tags. Props Santh and Wordfence.
 * Change: Note compatibility through WP 7.2+
 * Change: Update copyright date (2027)
 

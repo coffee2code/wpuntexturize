@@ -190,6 +190,42 @@ class WPUntexturize_Test extends WP_UnitTestCase {
 		$this->assertEquals( $default_hook_priority, has_filter( $filter, 'c2c_wpuntexturize' ) );
 	}
 
+	public function test_does_not_replace_within_html_tags() {
+		$str = '<a href="http://example.com/x&#8221;onfocus=&#8221;alert(1)&#8221;autofocus=&#8221;&#8221;y=&#8221;z" title=\'it&#8217;s\'>&#8220;Link&#8221;</a>';
+
+		$this->assertEquals(
+			'<a href="http://example.com/x&#8221;onfocus=&#8221;alert(1)&#8221;autofocus=&#8221;&#8221;y=&#8221;z" title=\'it&#8217;s\'>"Link"</a>',
+			c2c_wpuntexturize( $str )
+		);
+	}
+
+	public function test_does_not_replace_native_curly_quotes_within_html_tags() {
+		add_filter( 'c2c_wpuntexturize_convert_curly_quotes', '__return_true' );
+		$str = '<abbr title="x”onmouseover=”alert(1)”">“Hi”</abbr>';
+
+		$this->assertEquals( '<abbr title="x”onmouseover=”alert(1)”">"Hi"</abbr>', c2c_wpuntexturize( $str ) );
+	}
+
+	public function test_does_not_replace_within_html_comments() {
+		$str = '<!-- &#8220;comment&#8221; --><p>&#8220;Text&#8221;</p>';
+
+		$this->assertEquals( '<!-- &#8220;comment&#8221; --><p>"Text"</p>', c2c_wpuntexturize( $str ) );
+	}
+
+	public function test_comment_text_with_clickable_url_does_not_break_out_of_href() {
+		$q = '&#8221;';
+		$comment = $this->factory->comment->create_and_get( array(
+			'comment_content' => "Thanks. http://example.com/x{$q}onfocus={$q}alert(1){$q}autofocus={$q}{$q}y={$q}z",
+		) );
+
+		$output = apply_filters( 'comment_text', $comment->comment_content, $comment, array() );
+
+		$this->assertSame( 1, preg_match( '~<a\s[^>]*>~', $output, $tag ) );
+		$this->assertStringNotContainsString( '"onfocus="', $tag[0] );
+		$this->assertStringContainsString( 'href="http://example.com/x&#8221;onfocus=', $tag[0] );
+		$this->assertStringContainsString( '>http://example.com/x"onfocus="alert(1)"', $output );
+	}
+
 	public function test_filter_c2c_wpuntexturize_replacements() {
 		add_filter( 'c2c_wpuntexturize_replacements', array( __CLASS__, 'filter_c2c_wpuntexturize_replacements' ) );
 
