@@ -6,7 +6,7 @@ License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Requires at least: 5.5
 Tested up to: 7.2
-Stable tag: 2.3
+Stable tag: 2.3.1
 
 Prevent WordPress from converting single and double quotation marks into their curly alternatives.
 
@@ -71,6 +71,11 @@ Developer documentation can be found in [DEVELOPER-DOCS.md](https://github.com/c
 
 == Changelog ==
 
+= 2.3.1 (2026-12-04) =
+* Security: Prevent quote replacements within HTML tags. Props Santh and Wordfence.
+* Change: Note compatibility through WP 7.2+
+* Change: Update copyright date (2027)
+
 = 2.3 (2025-04-07) =
 Highlights:
 
@@ -105,20 +110,13 @@ Details:
     * Change: In bootstrap, store path to plugin file constant
     * Change: In bootstrap, add backcompat for PHPUnit pre-v6.0
 
-= 2.2.1 (2023-04-29) =
-* Change: Note compatibility through WP 6.3+
-* Change: Update copyright date (2023)
-* Change: Add link to DEVELOPER-DOCS.md in README.md
-* New: Add `.gitignore` file
-* Unit tests:
-    * Fix: Allow tests to run against current versions of WordPress
-    * New: Add `composer.json` for PHPUnit Polyfill dependency
-    * Change: Prevent PHP warnings due to missing core-related generated files
-
 _Full changelog is available in [CHANGELOG.md](https://github.com/coffee2code/wpuntexturize/blob/master/CHANGELOG.md)._
 
 
 == Upgrade Notice ==
+
+= 2.3.1 =
+Security update: Prevents quote replacements within HTML tags, which could lead to unauthenticated stored XSS via comments. Please update immediately.
 
 = 2.3 =
 Recommended minor update: dropped support for versions of WP older than 5.5, prevented translations from containing unintended markup, noted compatibility through WP 6.8+ and PHP 8.3+, and updated copyright date (2025)
